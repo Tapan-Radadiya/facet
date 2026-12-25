@@ -1,0 +1,29 @@
+<!doctype html><html><head><title>Recorder fixture</title><style>
+*{box-sizing:border-box}body{margin:0;padding:40px;font:15px/1.5 system-ui;color:#222}
+.card{position:relative;width:320px;padding:20px;border:1px solid #ddd;border-radius:12px;background:#fff;box-shadow:0 1px 2px rgba(0,0,0,.1);transition:transform .4s ease-in,box-shadow .4s}
+.card:hover{transform:translateY(-6px);box-shadow:0 12px 24px rgba(0,0,0,.2);transition:transform .2s ease-out,box-shadow .2s}
+.card:hover .title{color:rgb(200,30,30)} .title{margin:0;font-size:18px}
+.card::after{content:"";position:absolute;left:0;bottom:0;height:3px;width:100%;background:teal;opacity:0;transition:opacity .15s}
+.card:hover::after{opacity:1}
+.btn{margin-top:12px;padding:8px 14px;border:0;border-radius:8px;background:#234;color:#fff}
+.btn:hover{background:rgb(10,120,90)} .btn:active{background:black}
+.spin{width:20px;height:20px;background:orange;animation:spin 1s linear infinite}@keyframes spin{to{transform:rotate(360deg)}}
+.menu{display:none;margin:8px 0 0;padding:0;list-style:none}.menu.open{display:block}.menu li{padding:6px}.menu li:hover{background:rgb(230,240,255)}
+.tip{position:fixed;top:10px;right:10px;padding:6px 10px;background:#111;color:#fff;border-radius:6px}
+input{display:block;margin-top:10px}input:focus{outline:3px solid rgb(0,90,255)}
+#big{margin-top:40px;width:600px}#big i{display:inline-block;width:10px;height:10px;background:#ccc}#big:hover{background:rgb(250,250,200)}
+</style><link rel="stylesheet" id="far"></head><body>
+<div class="card" id="card"><h2 class="title">Oak tray</h2><p id="info">Details</p><div class="spin"></div><b id="clock">0</b>
+<button class="btn" id="more">Menu</button><ul class="menu" id="menu"><li>One</li><li>Two</li><li>Three</li></ul>
+<input id="pw" type="password"><input id="q" placeholder="Search"><output id="echo"></output></div>
+<div id="big"></div><div style="height:300px"></div>
+<script>
+far.href=`http://localhost:${location.port}/far.css`;window.log=[];for(const t of ['pointerover','click','keydown'])addEventListener(t,e=>log.push(t));
+setInterval(()=>clock.textContent=+clock.textContent+1,700);
+card.addEventListener('mouseenter',()=>{const b=document.createElement('span');b.className='badge';b.textContent='New';card.append(b)});
+card.addEventListener('mouseleave',()=>card.querySelector('.badge')?.remove());
+let tip,timer;info.onmouseenter=()=>{timer=setTimeout(()=>{tip=document.createElement('div');tip.className='tip';tip.textContent='A tooltip';document.body.append(tip)},300)};
+info.onmouseleave=()=>{clearTimeout(timer);tip?.remove()};
+more.onclick=()=>menu.classList.toggle('open');q.oninput=()=>echo.textContent='Results for '+q.value;
+big.innerHTML='<i></i>'.repeat(520);
+</script></body></html>

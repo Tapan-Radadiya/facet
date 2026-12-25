@@ -1,0 +1,12 @@
+{
+  "name": "facet",
+  "version": "0.3.1",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "test": "node --test --test-concurrency=8 test/*.test.mjs && node test/large.perf.mjs && node test/heavy.perf.mjs"
+  },
+  "devDependencies": {
+    "puppeteer-core": "^26.3.0"
+  }
+}

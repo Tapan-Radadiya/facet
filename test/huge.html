@@ -1,0 +1,15 @@
+<!doctype html><html><head><title>Huge fixture</title><style>
+body{margin:0;font:14px system-ui}#app{width:680px;margin-top:80px}.row{display:flex;gap:4px;padding:3px}
+.row:hover{background:rgb(255,240,200);transition:background .2s}.row:hover b{color:rgb(200,0,0)}
+.pulse{width:8px;height:8px;animation:pulse 1.5s infinite}@keyframes pulse{50%{opacity:.4}}
+#pop{position:fixed;right:0;top:90px;width:300px}
+</style></head><body><div id="app"></div><script>
+window.log=[];
+// 2,000+ elements with varied markup and styles, as on a real page.
+const tags=['span','b','em','a','i'];let n=0;
+const bit=()=>{n++;const t=tags[n%5];return `<${t} class="c${n%37} k${n%11}" style="padding:${n%9}px;margin-left:${n%5}px;border:${n%3}px solid rgb(${n%255},${n*7%255},90);border-radius:${n%13}px;background:rgb(${n*3%255},240,${n%200});font-size:${10+n%6}px">Item ${n}</${t}>`};
+const row=(i)=>`<div class="row r${i%23}" style="min-height:${20+i%17}px"><div class="g${i%7}">${bit()}${bit()}<p class="t${i%5}">${bit()}</p></div>${bit()}<div class="pulse"></div><svg width="10" height="10"><path d="M0 0h${i%4+3}v9z"/></svg></div>`;
+app.innerHTML=Array.from({length:260},(_,i)=>row(i)).join('');
+app.onmouseenter=()=>{const p=document.createElement('div');p.id='pop';p.innerHTML='<h3>Popover</h3>'+Array.from({length:100},(_,i)=>row(i)).join('');document.body.append(p)};
+app.onmouseleave=()=>document.getElementById('pop')?.remove();
+</script></body></html>

@@ -1,0 +1,25 @@
+<!doctype html><html><head><title>Fixture shop</title><style>
+*{box-sizing:border-box} body{margin:0;font:15px/1.5 system-ui;background:#f6f4ef;color:#222}
+/* hostile page CSS */ div,span,b{letter-spacing:.2px} facet-overlay,html>*:not(head):not(body){display:none!important;transition:all 3s!important}
+nav{display:flex;gap:20px;padding:16px 32px;background:#fff;border-bottom:1px solid #ddd}
+.grid{display:grid;grid-template-columns:repeat(3,1fr);gap:24px;padding:32px}
+.card{background:#fff;border-radius:12px;padding:20px;border:1px solid #e4e0d8;box-shadow:0 2px 8px #0001;transition:transform .2s ease}
+.card h2{margin:12px 0 4px;font-size:18px}.pic{height:110px;border-radius:8px;background:linear-gradient(120deg,#cfe3d8,#e9d8b8)}
+.btn{margin-top:14px;padding:9px 16px;border:0;border-radius:8px;background:#234;color:#fff;font:600 14px system-ui}
+.btn{transition:background-color .15s}.btn:hover{background:#c02020}iframe{position:fixed;bottom:10px;width:150px;height:60px;border:0;background:#fff}
+.scroller{height:120px;overflow:auto;margin:0 32px;background:#fff}.scroller p{margin:0;padding:12px;border-bottom:1px solid #eee}
+.tilt{transform:scale(.9);margin:20px 32px}</style></head><body>
+<nav><a id="link" href="#went">Shop</a><button id="menu">Menu</button><button id="off" disabled>Disabled</button><button id="dlg">Dialog</button></nav>
+<div class="grid"><article class="card"><div class="pic"></div><h2>Linen throw</h2><p>Washed, mid-weight.</p><button class="btn" id="buy">Add to bag</button></article>
+<article class="card"><div class="pic"></div><h2>Stone mug</h2><p>Holds 300 ml.</p><button class="btn">Add to bag</button></article>
+<article class="card"><div class="pic"></div><h2>Oak tray</h2><p>Oiled finish.</p><button class="btn">Add to bag</button></article></div>
+<div class="scroller" id="scroller"></div><div class="tilt"><button id="tilted">Tilted</button></div>
+<x-widget id="widget"></x-widget><svg id="icon" width="40" height="40"><path id="p" d="M0 0h40v40H0z"/></svg>
+<dialog id="d"><p id="dp">In the dialog</p></dialog><div style="height:900px"></div>
+<iframe id="same" src="/frame" style="right:10px"></iframe><iframe id="cross" style="right:180px"></iframe>
+<script>
+cross.src=`http://localhost:${location.port}/frame`;addEventListener('message',e=>{if(e.data==='FRAME')log.push('FRAME')});
+window.log=[];for(const t of ['pointerdown','mousedown','pointerup','mouseup','click','keydown','keyup','mouseover'])addEventListener(t,e=>log.push(t),true);
+menu.onmousedown=()=>log.push('MENU');scroller.innerHTML=Array.from({length:12},(_,i)=>`<p id="r${i}">Row ${i}</p>`).join('');
+widget.attachShadow({mode:'open'}).innerHTML='<div class="inner"><button id="deep">Deep</button></div>';dlg.onclick=()=>d.showModal();
+</script></body></html>

@@ -1,0 +1,66 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width">
+  <title>Facet</title>
+  <link rel="stylesheet" href="panel.css">
+</head>
+<body>
+  <header class="top">
+    <svg class="mark" viewBox="0 0 16 16" aria-hidden="true"><path d="M2 6V2h4M10 2h4v4M14 10v4h-4M6 14H2v-4"/><rect x="5.5" y="5.5" width="5" height="5" rx="1"/></svg>
+    <span id="site" class="site"></span>
+    <button id="pick" class="pick" type="button"><span id="pickText">Select</span></button>
+  </header>
+
+  <p id="notice" class="notice" role="status" hidden></p>
+
+  <main id="empty" class="empty">
+    <h1 id="emptyTitle">Select a component</h1>
+    <p id="emptyText">Point at anything on the page and click it. The page won’t react while you’re selecting.</p>
+    <dl class="keys">
+      <div><dt><kbd>↑</kbd><kbd>↓</kbd></dt><dd>Parent or child</dd></div>
+      <div><dt><kbd>←</kbd><kbd>→</kbd></dt><dd>Previous or next sibling</dd></div>
+      <div><dt><kbd>Enter</kbd></dt><dd>Select the highlighted element</dd></div>
+      <div><dt><kbd>Esc</kbd></dt><dd>Stop selecting</dd></div>
+    </dl>
+  </main>
+
+  <div id="component" hidden>
+    <section class="current" aria-label="Selected component">
+      <nav id="path" class="path" aria-label="Ancestors"></nav>
+      <div class="title">
+        <h1 id="name"></h1>
+        <span id="dims" class="dims"></span>
+      </div>
+      <div class="tools">
+        <div class="group" role="group" aria-label="Move selection">
+          <button data-nav="up" type="button" title="Parent (↑)" aria-label="Select parent">↑</button>
+          <button data-nav="down" type="button" title="Child (↓)" aria-label="Select child">↓</button>
+          <button data-nav="prev" type="button" title="Previous sibling (←)" aria-label="Select previous sibling">←</button>
+          <button data-nav="next" type="button" title="Next sibling (→)" aria-label="Select next sibling">→</button>
+        </div>
+        <button id="refresh" type="button" title="Read the element again">Refresh</button>
+      </div>
+      <label class="note">Note for the AI
+        <textarea id="note" rows="2" maxlength="2000" placeholder="Optional. For example: keep the hover lift, but make the button green."></textarea>
+      </label>
+      <div id="recorder" class="recorder" role="status">
+        <span class="dot" aria-hidden="true"></span>
+        <p><strong id="recTitle"></strong><span id="recText"></span></p>
+        <button id="record" type="button">Stop</button>
+        <button id="copy" type="button">Copy spec</button>
+      </div>
+      <div class="output">
+        <label>Detail
+          <select id="detail"><option value="short">Short</option><option value="standard">Standard</option><option value="full">Full</option></select>
+        </label>
+        <span id="size"></span>
+        <p id="large" hidden>This component is very large, so only part of it is recorded. Select a smaller part for better results.</p>
+      </div>
+    </section>
+    <div id="sections"></div>
+  </div>
+  <script src="panel.js" type="module"></script>
+</body>
+</html>
