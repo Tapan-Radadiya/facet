@@ -3,8 +3,9 @@ import { record } from './recording.mjs';
 await record(async ({ page, mid, choose, check, wait, off, spec, count, recText, has, parent }) => {
   await choose('.title');
   await parent(); await wait();
-  check('waits until the pointer is off the component', (await recText()).includes('Move the pointer off'), await recText());
+  check('waits until the pointer is off the component', (await recText()).includes('Move your pointer off'), await recText());
   await off();
+  for (let i = 0; i < 15 && !(await recText()).includes('Hover, click or type'); i++) await wait(150);
   check('starts recording by itself', (await recText()).includes('Hover, click or type'), await recText());
   await wait(1500);
   check('idle page records nothing', (await count()) === 0, await spec());

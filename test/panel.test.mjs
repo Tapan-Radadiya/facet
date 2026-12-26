@@ -5,17 +5,20 @@ await run(async ({ shots, page, panel, overlay, mid, name, pick, choose, log, ch
   await panel.bringToFront();
   await panel.click('[data-nav=up]'); await wait();
   check('panel parent button', (await name()) === 'article.card');
-  await panel.click('[data-nav=next]'); await wait();
+  await panel.evaluate(() => document.querySelector('[data-nav=next]').click()); await wait();
   await panel.click('[data-nav=down]'); await wait();
   check('panel sibling then child', (await name()) === 'div.pic', await name());
   await panel.click('[data-nav=up]'); await wait();
-  await panel.$$eval('.sec summary', (l) => l.find((s) => s.textContent.startsWith('Styles')).click()); await wait();
+  const seen = await panel.evaluate(() => document.body.innerText);
+  check('the simple view has no technical details', !/article|\.card|#buy|px|token|Selector|Styles|Structure/.test(seen) && seen.includes('Details'), seen);
+  await wait();
   if (shots) {
-    await panel.screenshot({ path: `${shots}/panel-light.png`, fullPage: true });
+    await panel.screenshot({ path: `${shots}/panel-light.png` });
     await panel.emulateMediaFeatures([{ name: 'prefers-color-scheme', value: 'dark' }]);
     await panel.screenshot({ path: `${shots}/panel-dark.png` });
   }
-  await page.bringToFront(); await page.mouse.move(600, 740); await wait(500);
+  await page.bringToFront(); await page.mouse.move(600, 740);
+  for (let i = 0; i < 20 && await panel.$eval('#copy', (e) => e.disabled); i++) await wait(150); // until read at rest
   const md = await panel.evaluate(async () => {
     let out; navigator.clipboard.writeText = async (t) => { out = t; };
     document.getElementById('copy').click(); await new Promise((r) => setTimeout(r, 50)); return out;

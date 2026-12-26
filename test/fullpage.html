@@ -1,0 +1,10 @@
+<!doctype html><html><head><title>Full page fixture</title><style>
+html,body{margin:0;height:100%}body{font:16px/1.4 Arial;background:rgb(250,250,250)}
+#site{min-height:100vh;display:flex;flex-direction:column}header{padding:20px;background:#fff}
+main{flex:1;padding:40px;display:flex;gap:20px}.tile{width:260px;height:300px;background:rgb(230,230,230);transition:background .15s}
+.tile:hover{background:rgb(255,200,120)}.beat{width:20px;height:20px;background:#99f}
+</style></head><body><div id="site"><header>Shop</header><main><div class="tile" id="t1">One</div><div class="tile" id="t2">Two</div><i class="beat" id="beat"></i></main></div><script>
+window.log=[];
+// never still, like many home pages
+setInterval(()=>{beat.style.width=20+Date.now()%9+'px'},60);
+</script></body></html>

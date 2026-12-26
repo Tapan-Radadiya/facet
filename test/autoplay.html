@@ -1,0 +1,22 @@
+<!doctype html><html><head><title>Autoplay fixture</title><style>
+*{box-sizing:border-box}body{margin:0;background:rgb(246,245,242);font:16px/1.4 "Demo Sans",Arial,sans-serif;color:rgb(15,14,13)}h3,p{margin:0;font-size:inherit}
+#wrap{width:900px;padding:60px 0 0 60px}.cols{display:flex;gap:24px}.half{width:50%}.inner{width:80%}
+.item{border-top:2px solid rgb(204,202,198);padding-bottom:12px}.item button{display:flex;width:100%;padding:0;border:0;background:none;font:inherit;color:rgb(112,109,102);transition:color .2s}
+.item button[aria-expanded=true]{color:rgb(15,14,13)}
+.panel{display:grid;grid-template-rows:0fr;opacity:0;transition:grid-template-rows .2s,opacity .2s}.panel.open{grid-template-rows:1fr;opacity:1}.panel>div{overflow:hidden;min-height:0}
+.bar{height:2px}.bar.on{background:rgb(15,14,13);animation:fillup 1.8s linear}@keyframes fillup{from{transform:scaleX(0)}to{transform:scaleX(1)}}
+.cards{display:flex;gap:16px;margin-top:20px}.card{flex:1 1 0%;height:120px;transition:flex-grow .3s,opacity .3s}.cards .card.dim{opacity:.4}.cards .card.big{flex-grow:1.4}
+@media (max-width:700px){.cols{flex-direction:column}.half{width:100%}}
+</style></head><body><div id="wrap"><div class="cols"><div class="half"><div class="inner" id="acc"></div></div><div class="half"><img id="pic" alt="Shot" width="300" height="150"></div></div>
+<div class="cards"><a class="card" href="/one"><h3>One</h3></a><a class="card" href="/two"><h3>Two</h3></a></div></div><p id="elsewhere">0</p><script>
+window.log=[];const names=['Agents','Spaces','Vault','Flows'];let at=0,paused=false;
+pic.src='/_next/image?url='+encodeURIComponent('https://cdn.example.com/images/'+'a1b2c3d4'.repeat(20)+'-1200x600.png')+'&w=1200';
+acc.innerHTML=names.map((n,i)=>`<div class="item"><h3><button id="b${i}" aria-expanded="false" aria-controls="p${i}">${n}</button></h3><div class="panel" id="p${i}"><div><p>All about ${n}, in full.</p><a href="/x/${n}">More on ${n}</a></div></div><div class="bar"></div></div>`).join('');
+const show=(i)=>{at=i;names.forEach((_,k)=>{const b=document.getElementById('b'+k);b.setAttribute('aria-expanded',k===i);document.getElementById('p'+k).classList.toggle('open',k===i);b.closest('.item').querySelector('.bar').classList.toggle('on',k===i)})};show(0);
+setInterval(()=>{if(!paused){show((at+1)%4)}},1800);
+acc.onmouseenter=()=>{paused=true};acc.onmouseleave=()=>{paused=false};names.forEach((_,i)=>document.getElementById('b'+i).onclick=()=>show(i));
+const cards=[...document.querySelectorAll('.card')];
+// like a framework: state is applied a moment after the event
+for(const c of cards){c.onmouseenter=()=>setTimeout(()=>cards.forEach(x=>{x.classList.toggle('dim',x!==c);x.classList.toggle('big',x===c)}),30)}
+document.querySelector('.cards').onmouseleave=()=>setTimeout(()=>cards.forEach(x=>x.classList.remove('dim','big')),120);
+</script></body></html>

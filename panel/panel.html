@@ -10,56 +10,49 @@
   <header class="top">
     <svg class="mark" viewBox="0 0 16 16" aria-hidden="true"><path d="M2 6V2h4M10 2h4v4M14 10v4h-4M6 14H2v-4"/><rect x="5.5" y="5.5" width="5" height="5" rx="1"/></svg>
     <span id="site" class="site"></span>
-    <button id="pick" class="pick" type="button"><span id="pickText">Select</span></button>
+    <button id="pick" class="pick" type="button"><span id="pickText">Select component</span></button>
   </header>
 
   <p id="notice" class="notice" role="status" hidden></p>
 
   <main id="empty" class="empty">
-    <h1 id="emptyTitle">Select a component</h1>
-    <p id="emptyText">Point at anything on the page and click it. The page won’t react while you’re selecting.</p>
-    <dl class="keys">
-      <div><dt><kbd>↑</kbd><kbd>↓</kbd></dt><dd>Parent or child</dd></div>
-      <div><dt><kbd>←</kbd><kbd>→</kbd></dt><dd>Previous or next sibling</dd></div>
-      <div><dt><kbd>Enter</kbd></dt><dd>Select the highlighted element</dd></div>
-      <div><dt><kbd>Esc</kbd></dt><dd>Stop selecting</dd></div>
-    </dl>
+    <h1 id="emptyTitle"></h1>
+    <p id="emptyText"></p>
+    <p id="keys" class="keys" hidden><span><kbd>↑</kbd> bigger</span><span><kbd>↓</kbd> smaller</span><span><kbd>Esc</kbd> cancel</span></p>
   </main>
 
   <div id="component" hidden>
     <section class="current" aria-label="Selected component">
-      <nav id="path" class="path" aria-label="Ancestors"></nav>
-      <div class="title">
-        <h1 id="name"></h1>
-        <span id="dims" class="dims"></span>
+      <h1 id="name" class="name"></h1>
+      <div id="adjust" class="adjust">
+        <span>Not quite it?</span>
+        <button data-nav="up" type="button">Bigger</button>
+        <button data-nav="down" type="button">Smaller</button>
       </div>
-      <div class="tools">
-        <div class="group" role="group" aria-label="Move selection">
-          <button data-nav="up" type="button" title="Parent (↑)" aria-label="Select parent">↑</button>
-          <button data-nav="down" type="button" title="Child (↓)" aria-label="Select child">↓</button>
-          <button data-nav="prev" type="button" title="Previous sibling (←)" aria-label="Select previous sibling">←</button>
-          <button data-nav="next" type="button" title="Next sibling (→)" aria-label="Select next sibling">→</button>
-        </div>
-        <button id="refresh" type="button" title="Read the element again">Refresh</button>
-      </div>
-      <label class="note">Note for the AI
-        <textarea id="note" rows="2" maxlength="2000" placeholder="Optional. For example: keep the hover lift, but make the button green."></textarea>
-      </label>
-      <div id="recorder" class="recorder" role="status">
+      <div id="recorder" class="recorder">
         <span class="dot" aria-hidden="true"></span>
-        <p><strong id="recTitle"></strong><span id="recText"></span></p>
-        <button id="record" type="button">Stop</button>
-        <button id="copy" type="button">Copy spec</button>
+        <p role="status"><strong id="recTitle"></strong><span id="recText"></span></p>
+        <button id="record" class="quiet" type="button">Stop</button>
       </div>
-      <div class="output">
-        <label>Detail
+      <p id="large" class="hint" hidden>This is too big to record in full, so the spec covers its first 600 elements. Select a smaller part to get all of it.</p>
+      <textarea id="note" rows="1" maxlength="2000" aria-label="Changes you want the AI to make (optional)" placeholder="Want changes? e.g. make the button green"></textarea>
+      <button id="copy" class="main" type="button">Copy spec for AI</button>
+    </section>
+    <div id="saved"></div>
+    <details id="details" class="details">
+      <summary>Details</summary>
+      <div class="tools">
+        <nav id="path" class="path" aria-label="Ancestors"></nav>
+        <label>Spec length
           <select id="detail"><option value="short">Short</option><option value="standard">Standard</option><option value="full">Full</option></select>
         </label>
         <span id="size"></span>
-        <p id="large" hidden>This component is very large, so only part of it is recorded. Select a smaller part for better results.</p>
+        <button data-nav="prev" type="button">Previous</button>
+        <button data-nav="next" type="button">Next</button>
+        <button id="refresh" type="button">Refresh</button>
       </div>
-    </section>
-    <div id="sections"></div>
+      <div id="sections"></div>
+    </details>
   </div>
   <script src="panel.js" type="module"></script>
 </body>

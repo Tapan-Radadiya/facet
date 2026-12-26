@@ -1,0 +1,16 @@
+<!doctype html><html><head><title>Footer fixture</title><style>
+:root{--sm:14px;--md:28px;--lg:56px}@media (min-width:800px){:root{--sm:16px;--md:32px;--lg:64px}}@media (min-width:1050px){:root{--sm:18px;--md:36px;--lg:72px}}
+*{box-sizing:border-box;margin:0}body{font:14px/18px Arial;color:#eee;background:#111}a{color:inherit;text-decoration:none}ul{list-style:none;padding:0}
+#foot{padding:var(--lg) var(--md)}.top{display:flex;gap:20px;padding-bottom:var(--md)}.top h3{margin-bottom:var(--md)}.cta{padding:10px;border:1px solid #555}
+.nav{display:grid;grid-template-columns:repeat(2,1fr);gap:var(--sm)}@media (min-width:800px){.nav{grid-template-columns:repeat(5,1fr)}}
+.col,.list{display:flex;flex-direction:column;gap:var(--sm)}.link{display:flex;transition:color .3s}.link:hover{color:rgb(204,202,198)}
+.slot{position:relative;width:12px}.arrow{position:absolute;opacity:0;translate:-4px 0;transition:opacity .15s,translate .15s}.link:hover .arrow{opacity:1;translate:3px 0}
+.link:focus{--tw-ring-color:red;box-shadow:0 0 #0000,var(--none,)0 0 0 2px rgb(9,9,200)}
+.bar{position:fixed;right:0;top:0;padding:4px;opacity:0}.bar.on{opacity:1}
+</style></head><body><div class="bar"><b>Top bar</b></div><footer id="foot"></footer><p id="away" style="margin-top:30px">Away</p><script>
+window.log=[];const lists={Products:9,Solutions:8,Company:6,Resources:7,Follow:4};
+foot.innerHTML=`<section class="top"><h3>Unlock</h3><a class="cta" href="/demo">Request a demo</a><button class="alone">Alone</button></section><nav class="nav">${Object.entries(lists).map(([t,n])=>`<div class="col"><h4>${t}</h4><ul class="list">${Array.from({length:n},(_,i)=>`<li><a class="link" href="/${t}/${i}">${t} ${i}<span class="slot"><span class="arrow">→</span></span></a></li>`).join('')}</ul></div>`).join('')}</nav>`;
+// the framework re-renders and shuffles classes that style nothing
+let n=0;document.querySelector('.nav').addEventListener('mouseover',()=>{n++;document.querySelectorAll('.col:first-child .link').forEach(a=>a.classList.toggle('justify-start',n%2))});
+document.querySelector('.link').addEventListener('mouseenter',()=>document.querySelector('.bar').classList.add('on'));
+</script></body></html>

@@ -22,7 +22,7 @@ await record(async ({ page, panel, mid, choose, check, wait, off, spec, name, sh
   await type('Shorten the text'); await wait();
   const all = await panel.evaluate(async () => {
     let out; navigator.clipboard.writeText = async (t) => { out = t; };
-    document.querySelector('.all button').click(); await new Promise((r) => setTimeout(r, 50)); return out;
+    document.querySelector('.savedHead button').click(); await new Promise((r) => setTimeout(r, 50)); return out;
   });
   const order = ['Make this green', 'Use a larger font', 'Shorten the text'].map((t) => all.indexOf(t));
   check('copy all has every note, in order', order[0] > 0 && order[0] < order[1] && order[1] < order[2], order);

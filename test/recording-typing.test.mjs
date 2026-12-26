@@ -18,7 +18,7 @@ await record(async ({ page, panel, mid, choose, check, wait, shots, off, spec, c
   check('clock never appears', !s.split('## Interactions')[1].includes('b#clock'));
   check('navigation is held while recording', await panel.$eval('[data-nav=up]', (e) => e.disabled));
   await panel.evaluate(() => document.getElementById('record').click()); await wait();
-  check('stop finishes', (await recText()).includes('Recording finished'), await recText());
+  check('stop finishes', (await recText()).includes('Ready to copy'), await recText());
   const n = await count();
   await page.mouse.move(...await mid('.title')); await wait(500);
   check('nothing recorded after stopping', (await count()) === n);

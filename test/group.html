@@ -1,0 +1,25 @@
+<!doctype html><html><head><title>Group fixture</title><style>
+@font-face{font-family:"DemoSerifFont";src:local("Liberation Serif"),local("Times New Roman"),local("DejaVu Serif"),local("Noto Serif"),local("DejaVu Sans"),local("Liberation Sans"),local("Arial")}
+:root{--space-sm:14px;--space-md:calc(var(--space-sm)*2);--spacing:.25rem;--text-2xl:1.875rem;--text-xl:1.25rem}
+*{box-sizing:border-box;margin:0}body{font:16px/1.4 Arial;color:#111;padding:40px 0}
+.group\/row{display:flex;flex-direction:column;gap:var(--space-sm);width:100%;overflow:hidden}
+.card{display:block;overflow:hidden;min-width:0;padding:var(--space-md);aspect-ratio:3/4;flex:1 1 0%;opacity:1;transition:opacity .3s,flex-grow .3s;color:#fff;background:#111;text-decoration:none}
+.card h3{font-family:DemoSerifFont,"DemoSerifFont Fallback",sans-serif;font-size:var(--text-xl)}.shot{width:68vw;height:auto;margin-left:10px}
+@media (min-width:800px){.group\/row{flex-direction:row}.card{aspect-ratio:auto;height:260px}.card h3{font-size:var(--text-2xl)}.shot{margin-left:calc(var(--spacing)*12)}}
+@media (min-resolution:.1dppx){
+.group-hover\/row\:opacity-40:is(:where(.group\/row):hover *){opacity:.4}
+.group-hover\/row\:hover\:opacity-100:is(:where(.group\/row):hover *):hover{opacity:1}
+.hover\:grow:hover{flex-grow:1.4}}
+.logos{display:flex;margin-top:30px}.logo{position:relative;width:90px;height:40px;transition:opacity .2s}.logo.off{opacity:0}
+.prog{height:3px;background:#999;animation:progress 1.5s linear}@keyframes progress{from{transform:scaleX(0)}to{transform:scaleX(1)}}
+.hold{max-width:1000px;padding:0 24px;box-sizing:content-box;margin:0 auto}
+.cover{position:absolute;inset:calc(var(--spacing)*0);height:20px}.card{position:relative}
+@media (min-width:800px){:root{--space-sm:16px}.cover{right:auto;width:40px}@media (min-resolution:.1dppx){.wide\:tint:hover{background:rgb(20,30,40)}}}
+@media (min-width:1050px){:root{--space-sm:18px}}@media (min-width:1700px){:root{--space-sm:20px}}
+</style></head><body><div class="hold"><div class="group/row"></div></div><div class="logos"></div><p id="away" style="margin-top:200px">Away</p><script>
+window.log=[];const row=document.querySelector('.group\\/row');
+row.innerHTML=['Firms','Teams'].map((t,i)=>`<a class="card group-hover/row:opacity-40 group-hover/row:hover:opacity-100 hover:grow wide:tint" href="/${t}"><div class="cover"></div><h3>${t}</h3><p>Plain text</p><img class="shot" alt="" src="/shots/${t}.png"></a>`).join('');
+const logos=document.querySelector('.logos');logos.innerHTML=Array.from({length:10},(_,i)=>`<div class="logo ${i%2?'off':''}"><a href="#"><img alt="Logo ${i}" src="/logos/${i}.svg"></a></div>`).join('')+'<div class="prog"></div>';
+// a logo carousel on a timer, right after the component
+setInterval(()=>{logos.querySelectorAll('.logo').forEach(l=>l.classList.toggle('off'));const p=logos.querySelector('.prog');p.replaceWith(p.cloneNode())},1500);
+</script></body></html>

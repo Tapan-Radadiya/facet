@@ -1,8 +1,8 @@
 {
   "manifest_version": 3,
   "name": "Facet",
-  "version": "0.3.1",
-  "description": "Select any component on a page, see how it behaves, and get a spec to rebuild it.",
+  "version": "0.4.4",
+  "description": "Copy a component from a website, with its hovers and clicks, as a spec your AI tool can build from.",
   "minimum_chrome_version": "116",
   "permissions": ["sidePanel", "scripting", "tabs"],
   "host_permissions": ["<all_urls>"],

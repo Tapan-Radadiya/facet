@@ -10,9 +10,10 @@ const shots = process.env.SHOTS;
 if (shots) mkdirSync(shots, { recursive: true });
 const FRAME = `<button style="width:120px;height:40px">In frame</button><script>for (const t of ['pointerdown','mousedown','mouseup','click']) addEventListener(t, () => parent.postMessage('FRAME', '*'), true)</script>`;
 const server = http.createServer((q, r) => { r.setHeader('content-type', q.url === '/far.css' ? 'text/css' : 'text/html');
+  if (/\.(png|svg)$/.test(q.url)) { r.setHeader('content-type', 'image/svg+xml'); r.end('<svg xmlns="http://www.w3.org/2000/svg" width="400" height="100"/>'); return; }
   if (q.url === '/slow') { r.write('<!doctype html><button id="early" style="width:200px;height:60px">Early</button>' + ' '.repeat(2000)); setTimeout(() => r.end('<p>late</p>'), 5000).unref(); return; }
   r.end(q.url === '/frame' ? FRAME : q.url === '/far.css' ? '.card:hover .title { text-decoration-line: underline; }'
-    : readFileSync(`${root}/test/${['/recording', '/huge', '/heavy'].includes(q.url) ? q.url.slice(1) : 'fixture'}.html`)); });
+    : readFileSync(`${root}/test/${['/recording', '/huge', '/heavy', '/autoplay', '/group', '/composer', '/fullpage', '/pricing', '/footer', '/dim'].includes(q.url) ? q.url.slice(1) : 'fixture'}.html`)); });
 await new Promise((r) => server.listen(0, '127.0.0.1', r));
 
 const browser = await puppeteer.launch({
@@ -62,7 +63,7 @@ try {
   }, s);
   const near = (a, b) => a && b && a.every((v, i) => Math.abs(v - b[i]) <= 1);
   const mid = async (s) => { const [x, y, w, hh] = await rect(s); return [x + w / 2, y + hh / 2]; };
-  const name = () => panel.$eval('#name', (e) => e.textContent);
+  const name = () => panel.$eval('#name', (e) => e.title);
   const live = () => panel.$eval('#pick', (e) => e.classList.contains('live'));
   // Tabs in this harness share one window, so front each before driving it.
   const pick = async () => { await panel.bringToFront(); await panel.click('#pick'); await wait(); await page.bringToFront(); await page.evaluate(() => { log.length = 0; }); };

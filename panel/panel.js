@@ -10,7 +10,7 @@ const h = (tag, props = {}, ...kids) => {
 // ?tabId= pins the panel to one tab, which the browser tests rely on.
 const pinned = Number(new URLSearchParams(location.search).get('tabId')) || null;
 const sessions = new Map(); // tabId -> { port, picking, hover, data, notice }
-const openSections = new Set(['Overview', 'Interactions', 'Saved components']);
+const openSections = new Set();
 let tabId = null;
 let windowId = null;
 
@@ -28,7 +28,7 @@ async function connect(id) {
   try {
     await chrome.scripting.executeScript({ target: { tabId: id }, injectImmediately: true, files: ['content/guard.js', 'content/recorder.js', 'content/inspector.js'] });
   } catch {
-    s.notice = 'Chrome doesn’t let extensions read this page. Try a regular website.';
+    s.notice = 'Chrome blocks extensions on this page. Open a regular website and try again.';
     return s;
   }
   if (s.port) return s;
@@ -41,7 +41,7 @@ async function connect(id) {
     if (s.port !== port) return;
     Object.assign(s, { port: null, picking: false, hover: null });
     if (s.rec) Object.assign(s.rec, { phase: 'stopped', active: '' });
-    if (s.data) s.notice = 'The page was reloaded or closed. These are the last known details.';
+    if (s.data) s.notice = `The page reloaded or closed, so recording stopped. ${whatNow(s)}`;
     if (session() === s) render('mode');
   });
   return s;
@@ -58,13 +58,14 @@ function receive(s, m) {
   if (m.type === 'selected' || m.type === 'updated') { s.data = m.data; s.notice = ''; }
   if (m.type === 'recStatus') {
     if (m.phase === 'waiting') { keepEarlier(s); s.rec = newRecording(); }
-    if (s.rec) Object.assign(s.rec, { phase: m.phase, active: m.active });
+    if (s.rec) Object.assign(s.rec, { phase: m.phase, active: m.active, auto: m.auto });
   }
-  if (m.type === 'recBase') Object.assign(s.rec, { base: m.base, size: m.size });
-  if (m.type === 'rec') Object.assign(s.rec, { entries: m.entries, rest: m.rest, declared: m.declared, notes: m.notes, cost: m.cost });
-  if (m.type === 'lost') s.notice = 'The page removed this element. These are its last known details.';
+  if (m.type === 'recBase') Object.assign(s.rec, { base: m.base, size: m.size, place: m.place, backdrop: m.backdrop, around: m.around });
+  if (m.type === 'rec') Object.assign(s.rec, { entries: m.entries, auto: m.auto, responsive: m.responsive, parts: m.parts, sliders: m.sliders, untried: m.untried, still: m.still, unhovered: m.unhovered, rest: m.rest, declared: m.declared, notes: m.notes, cost: m.cost });
+  if (m.type === 'lost') s.notice = `The page removed this component. ${whatNow(s)}`;
 }
 
+const whatNow = (s) => (s.rec?.base ? 'You can still copy what you recorded.' : 'Select it again to record it.');
 const newRecording = () => ({ phase: 'waiting', active: '', base: null, entries: [], rest: [], declared: [], notes: [] });
 
 // Selecting something else shouldn't throw away what was captured or written.
@@ -90,7 +91,8 @@ function everything(s) {
 }
 
 const budget = () => BUDGETS[$('detail').value];
-const specOf = (x) => toSpec(x.data, x.rec, { note: x.note, budget: budget() });
+const version = chrome.runtime.getManifest().version;
+const specOf = (x) => toSpec(x.data, x.rec, { note: x.note, budget: budget(), version });
 
 async function useTab(id) {
   tabId = id;
@@ -128,22 +130,22 @@ async function togglePick() {
 $('pick').onclick = togglePick;
 $('refresh').onclick = () => send({ type: 'refresh' });
 $('record').onclick = () => send({ type: recording() ? 'stopRecording' : 'record' });
-$('copy').onclick = (e) => copy(e.currentTarget, specOf(session()));
-$('note').oninput = (e) => { const s = session(); if (s) { s.note = e.target.value; renderSpec(s); } };
+$('copy').onclick = (e) => copy(e.currentTarget, specOf(session()), 'Copied. Paste it into your AI tool');
+$('note').oninput = (e) => { const s = session(); if (s) { s.note = e.target.value; growNote(); renderSpec(s); } };
 $('detail').value = localStorage.detail in BUDGETS ? localStorage.detail : 'standard';
 $('detail').onchange = (e) => { localStorage.detail = e.target.value; if (session()) renderSpec(session()); };
 
 const recording = (s = session()) => !!s?.rec && s.rec.phase !== 'stopped';
 
-async function copy(btn, text) {
+async function copy(btn, text, done = 'Copied') {
   const label = btn.dataset.label ??= btn.textContent;
   try {
     await navigator.clipboard.writeText(text);
-    btn.textContent = 'Copied';
+    btn.textContent = done;
   } catch {
-    btn.textContent = 'Couldn’t copy';
+    btn.textContent = 'Couldn’t copy. Try again';
   }
-  setTimeout(() => { btn.textContent = label; }, 1400);
+  setTimeout(() => { btn.textContent = label; }, 2000);
 }
 for (const b of document.querySelectorAll('[data-nav]')) b.onclick = () => send({ type: 'nav', dir: b.dataset.nav });
 
@@ -175,6 +177,11 @@ addEventListener('click', (e) => { const r = refOf(e); if (r != null) send({ typ
 // ---------- Rendering ----------
 
 const nameParts = (n) => [n.tag, n.id || n.cls ? h('em', { textContent: n.id ? `#${n.id}` : `.${n.cls}` }) : null];
+// What a person would call it: Button "Buy now"
+function friendly(d) {
+  const says = (d.aria || d.text).replaceAll('[typed text]', '').replace(/\s+/g, ' ').trim();
+  return [d.kind === 'Container' ? 'Block' : d.kind, says ? h('span', { textContent: says }) : null].filter(Boolean);
+}
 const plainName = (n) => n.tag + (n.id ? `#${n.id}` : n.cls ? `.${n.cls}` : '');
 
 function render(change) {
@@ -182,26 +189,29 @@ function render(change) {
   const picking = !!s?.picking;
   $('pick').classList.toggle('live', picking);
   $('pick').setAttribute('aria-pressed', picking);
-  $('pickText').textContent = picking ? 'Selecting… Esc' : s?.data ? 'Select another' : 'Select';
+  $('pick').classList.toggle('second', !!s?.data);
+  $('pickText').textContent = picking ? 'Cancel' : s?.data ? 'Select another' : 'Select component';
   $('notice').hidden = !s?.notice;
   $('notice').textContent = s?.notice ?? '';
-  $('empty').hidden = !!s?.data;
-  $('component').hidden = !s?.data;
-  if (!s?.data) {
-    $('emptyTitle').textContent = picking ? (s.hover ? plainName(s.hover) : 'Point at the page') : 'Select a component';
+  // One thing at a time: while selecting, only selecting is shown.
+  $('empty').hidden = !!s?.data && !picking;
+  $('component').hidden = !s?.data || picking;
+  $('keys').hidden = !picking;
+  if (!s?.data || picking) {
+    $('emptyTitle').textContent = picking ? 'Click the part you want' : 'Copy a component from this page';
     $('emptyText').textContent = picking
-      ? 'Click to select it, or use the arrow keys to adjust.'
-      : 'Point at anything on the page and click it. The page won’t react while you’re selecting.';
-    return;
+      ? 'Links and buttons won’t do anything until you’ve picked.'
+      : 'Select a card, a menu or a whole section. Facet writes a spec your AI tool can build it from.';
+    if (!s?.data) return;
   }
   const live = !!s.port && !s.notice;
   $('refresh').disabled = !live;
   const lock = locked(s);
   for (const b of document.querySelectorAll('[data-nav]')) {
     b.disabled = !live || lock || !s.data.canNav[b.dataset.nav];
-    b.parentElement.title = lock ? 'Stop recording to move the selection' : '';
   }
   if ($('note').value !== s.note) $('note').value = s.note;
+  growNote();
   renderRecorder(s, live);
   if (change === 'selected' || change === 'updated') renderComponent(s.data);
   if (['selected', 'updated'].includes(change)) renderCaptured(s);
@@ -216,24 +226,45 @@ let captureTimer = 0;
 // Moving the selection would restart the recording, so hold it once there's something to lose.
 const locked = (s) => recording(s) && s.rec.entries.length > 0;
 
+// "2 hovers and 1 click"
+const EFFECTS = { hover: 'hover', click: 'click', 'click outside': 'click', active: 'press', focus: 'focus', type: 'typing effect', key: 'key press', slide: 'slider' };
+function found(rec) {
+  const by = new Map();
+  for (const e of rec.entries) if (EFFECTS[e.type]) by.set(EFFECTS[e.type], (by.get(EFFECTS[e.type]) ?? 0) + 1);
+  const parts = [...by].map(([k, n]) => `${n} ${k}${n === 1 ? '' : /s$/.test(k) ? 'es' : 's'}`);
+  if (!parts.length) return `${rec.entries.length} change${rec.entries.length === 1 ? '' : 's'}`;
+  return parts.length > 1 ? `${parts.slice(0, -1).join(', ')} and ${parts.at(-1)}` : parts[0];
+}
+const TO_TRY = { slider: 'dragging a slider', tab: 'a tab', switch: 'a switch', opener: 'something that opens' };
+const toTry = (list) => { const l = [...new Set(list.map((x) => TO_TRY[x.kind]))]; return l.length > 1 ? `${l.slice(0, -1).join(', ')} and ${l.at(-1)}` : l[0]; };
+function growNote() {
+  const el = $('note');
+  el.style.height = 'auto';
+  if (el.scrollHeight) el.style.height = `${el.scrollHeight + 2}px`;
+}
+
 function renderRecorder(s, live) {
   const { rec } = s;
   const on = recording(s);
+  for (const b of $('adjust').querySelectorAll('button')) b.hidden = b.disabled;
+  $('adjust').hidden = locked(s) || !live;
   $('recorder').className = `recorder ${on ? rec.phase : 'stopped'}${rec?.active ? ' active' : ''}`;
   const n = rec?.entries.length ?? 0;
-  const found = `${n} ${n === 1 ? 'interaction' : 'interactions'} captured`;
-  $('recTitle').textContent = !on ? (n ? 'Recording finished' : 'Not recording') : rec.phase === 'waiting' ? 'Almost ready' : 'Recording';
-  $('recText').textContent = !on ? (n ? `${found}.` : 'Record to capture how this component reacts.')
-    : rec.phase === 'waiting' ? 'Move the pointer off the component to start.'
-    : rec.active ? `Capturing ${rec.active}` : n ? `${found}. Keep going, or stop when you’re done.` : 'Hover, click or type in the component.';
-  $('record').textContent = on ? 'Stop' : n ? 'Record again' : 'Record';
+  const [head, text] = !on ? (rec?.base ? ['Ready to copy', n ? `The spec includes ${found(rec)}.` : 'The spec has its look at rest. Record again to add hovers and clicks.'] : ['Nothing recorded yet', live ? 'Press Record, then use it on the page.' : ''])
+    : rec.phase === 'waiting' ? (rec.auto ? ['Reading it at rest…', 'Wait a second before you click anything.'] : ['Move your pointer off it', 'Facet needs to see it untouched, so it can tell what changes when you use it.'])
+    : n ? [`Got ${found(rec)}`, rec.untried?.length ? `You haven’t tried ${toTry(rec.untried)} yet.` : 'Try the other parts, or copy the spec now.']
+    : ['Now use it', rec.untried?.length ? `Hover over it, then try ${toTry(rec.untried)}. Facet records what changes.` : 'Hover, click or type in it. Facet records what changes.'];
+  $('recTitle').textContent = head;
+  $('recText').textContent = text;
+  $('copy').classList.toggle('go', n > 0 || !on);
+  $('record').textContent = on ? 'Stop' : rec?.base ? 'Record again' : 'Record';
+  $('record').hidden = on && rec.phase === 'waiting';
   $('record').disabled = !live;
 }
 
 function renderComponent(d) {
-  $('name').replaceChildren(...nameParts(d).filter(Boolean));
+  $('name').replaceChildren(...friendly(d));
   $('name').title = plainName(d);
-  $('dims').textContent = d.size.map(Math.round).join(' × ');
   $('path').replaceChildren(...d.path.flatMap((n, i) => {
     const last = i === d.path.length - 1;
     const b = h('button', { type: 'button', textContent: plainName(n) });
@@ -244,7 +275,7 @@ function renderComponent(d) {
   $('path').scrollLeft = $('path').scrollWidth;
 
   $('sections').replaceChildren(
-    section('Overview', d.kind, overview(d)),
+    section('Element', d.size.map(Math.round).join(' × '), overview(d)),
     section('Structure', `${d.descendants} inside`, structure(d)),
     section('Styles', `${d.hovered ? 'while hovered, ' : ''}${d.styles.reduce((n, g) => n + g.rows.length, 0)} set`, styles(d)),
     h('div', { id: 'captured' }),
@@ -325,8 +356,6 @@ function renderCaptured(s) {
     section('Interactions', rec?.entries.length ? `${rec.entries.length} captured` : 'None yet', interactions(rec)),
     section('Animations', moving.length ? `${moving.length} found` : 'None found', animations(moving)),
     section('Spec', 'Markdown', [h('pre', { id: 'spec', className: 'spec', tabIndex: 0 })]),
-    h('div', { id: 'saved' }),
-    h('div', { className: 'pending' }, 'Screenshots', h('small', { textContent: 'Not built yet' })),
   );
   renderSpec(s);
 }
@@ -346,20 +375,17 @@ function renderSpec(s) {
   const all = everything(s);
   if (!s.earlier.length) return $('saved').replaceChildren();
   const copyAll = h('button', { type: 'button', className: 'small', textContent: `Copy all ${all.length}` });
-  const combined = toCombinedSpec(all, budget());
+  const combined = toCombinedSpec(all, budget(), version);
   copyAll.onclick = () => copy(copyAll, combined);
-  $('saved').replaceChildren(section('Saved components', `${s.earlier.length}`, [
+  $('saved').replaceChildren(h('section', { className: 'saved' },
+    h('div', { className: 'savedHead' }, h('h2', {}, 'Saved', h('span', { textContent: 'until you close this panel' })), all.length > 1 ? copyAll : null),
     ...s.earlier.map((x) => {
       const b = h('button', { type: 'button', className: 'small', textContent: 'Copy' });
       b.onclick = () => copy(b, specOf(x));
       const del = h('button', { type: 'button', className: 'small', textContent: 'Remove' });
       del.onclick = () => { s.earlier.splice(s.earlier.indexOf(x), 1); renderSpec(s); };
-      const n = x.rec?.entries.length ?? 0;
-      return h('div', { className: 'earlier' }, h('div', {}, h('code', { textContent: plainName(x.data) }),
-        h('span', { textContent: x.note.trim() || `${n} ${n === 1 ? 'interaction' : 'interactions'}` })), b, del);
-    }),
-    all.length > 1 ? h('div', { className: 'all' }, copyAll, h('span', { textContent: `${tokens(combined)}, including the current one if it has a note or recording` })) : null,
-  ].filter(Boolean)));
+      return h('div', { className: 'earlier' }, h('div', { title: plainName(x.data) }, h('b', {}, ...friendly(x.data)), x.note.trim() ? h('span', { textContent: x.note.trim() }) : null), b, del);
+    })));
 }
 
 const value = (prop, v) => {
@@ -380,16 +406,18 @@ const change = (prop, from, to, note) => h('div', { className: 'change' },
 
 const MAX_LISTED = 40;
 function interactions(rec) {
-  if (!rec?.entries.length) return [h('p', { className: 'hint', textContent: 'Hover, click or type in the component. Whatever changes is listed here.' })];
-  return rec.entries.map((e) => h('article', { className: 'entry' },
+  const own = rec?.auto?.seen ? h('p', { className: 'hint', textContent: `This component also changes by itself${rec.auto.interval ? `, about every ${rec.auto.interval / 1000}s` : ''}. That is listed separately in the spec.` }) : null;
+  if (!rec?.entries.length) return [own, h('p', { className: 'hint', textContent: 'Hover, click or type in the component. Whatever changes is listed here.' })].filter(Boolean);
+  return [own, ...rec.entries.map((e) => h('article', { className: 'entry' },
     h('h2', {}, title(e), e.el ? h('code', { textContent: e.el }) : null),
     ...e.styles.slice(0, MAX_LISTED).map((s) => h('div', { className: 'target' },
       s.el !== e.el ? h('code', { textContent: s.el }) : null,
       ...s.rows.map(([p, c]) => change(p, c.from, c.to, describeTiming(c))))),
     ...e.other.slice(0, MAX_LISTED).map((o) => h('div', { className: 'target' }, h('code', { textContent: o.el }), describeOther(o))),
+    ...(e.peers ?? []).map((g) => h('div', { className: 'target' }, h('code', { textContent: `${g.count} other alike elements` }), ...g.rows.map(([p, c]) => change(p, c.from, c.to, describeTiming(c))))),
     e.styles.length > MAX_LISTED || e.other.length > MAX_LISTED ? h('p', { className: 'hint', textContent: 'More elements changed than are listed here.' }) : null,
     e.toggles ? h('p', { className: 'hint', textContent: 'Doing it again reverses this.' }) : null,
-    e.undoneBy ? h('p', { className: 'hint', textContent: `Reversed by ${e.undoneBy}.` }) : null));
+    e.undoneBy ? h('p', { className: 'hint', textContent: `Reversed by ${e.undoneBy}.` }) : null))].filter(Boolean);
 }
 
 function describeOther(o) {

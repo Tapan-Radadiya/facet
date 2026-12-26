@@ -1,0 +1,15 @@
+<!doctype html><html><head><title>Dimming menu fixture</title><style>
+*{box-sizing:border-box;margin:0}body{font:14px/18px Arial;color:rgb(250,250,249);background:#111}a{color:inherit;text-decoration:none}ul{list-style:none;padding:0}
+#foot{padding:40px}.nav{display:grid;grid-template-columns:repeat(4,1fr);gap:18px}.list{display:flex;flex-direction:column;gap:18px}
+.link{display:flex;transition:color .3s cubic-bezier(.7,0,.3,1)}.text-primary{color:rgb(250,250,249)}.text-gray-600{color:rgb(112,109,102)}
+.slot{position:relative;width:12px}.arrow{position:absolute;opacity:0;translate:-4px -50%;transition:opacity .15s,translate .15s}
+.hover\:text-secondary:hover{color:rgb(204,202,198)}.link:hover .arrow{opacity:1;translate:0 -50%}
+.both{margin-top:20px;display:flex;gap:9px}.dot{opacity:.5}.both:hover .dot{opacity:.9}
+</style></head><body><footer id="foot"></footer><p style="margin-top:60px">Away</p><script>window.log=[];
+const lists={Products:7,Solutions:6,Company:5,Resources:6};
+foot.innerHTML=`<nav class="nav">${Object.entries(lists).map(([t,n])=>`<div class="col"><h4>${t}</h4><ul class="list">${Array.from({length:n},(_,i)=>`<li><a class="link" href="/${t}/${i}">${t} ${i}<span class="slot"><span class="arrow">→</span></span></a></li>`).join('')}</ul></div>`).join('')}</nav><div class="both"><b>Dots</b><i class="dot">one</i><i class="dot">two</i></div>`;
+// like a framework: state on enter, then every link gets a whole new class string
+const links=[...document.querySelectorAll('.link')];let over=null;
+const paint=()=>links.forEach(a=>{a.className=over&&a!==over?'justify-start !leading-tight link disabled:text-disabled hover:text-secondary text-gray-600':'link disabled:text-disabled hover:text-secondary text-primary justify-between'});
+paint();links.forEach(a=>{a.addEventListener('mouseenter',()=>{over=a;requestAnimationFrame(paint)});a.addEventListener('mouseleave',()=>{over=null;requestAnimationFrame(paint)})});
+</script></body></html>

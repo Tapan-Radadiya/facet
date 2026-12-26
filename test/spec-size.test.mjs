@@ -7,7 +7,7 @@ await record(async ({ page, panel, choose, check, wait, spec, shots }) => {
   await page.mouse.move(800, 20);
   await choose('.row p');
   for (let i = 0; i < 4; i++) { await panel.evaluate(() => document.querySelector('[data-nav=up]').click()); await wait(); }
-  check('whole app selected', (await panel.$eval('#name', (e) => e.textContent)) === 'div#app');
+  check('whole app selected', (await panel.$eval('#name', (e) => e.title)) === 'div#app');
   await away();
   await panel.bringToFront();
   await panel.type('#note', 'Keep the row highlight, use our brand green');

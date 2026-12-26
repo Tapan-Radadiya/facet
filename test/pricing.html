@@ -1,0 +1,18 @@
+<!doctype html><html><head><title>Pricing fixture</title><style>
+*{box-sizing:border-box;margin:0}body{font:14px/20px Arial;color:#ddd;background:#111;padding:20px}button,input{font:inherit;color:inherit}
+#plans{width:1000px;border:1px solid #333;padding:20px}.head{display:flex;gap:10px;width:100%;background:none;border:0}.ico{display:grid;place-items:center;width:44px;height:44px;background:#232}
+.cards{display:grid;grid-template-columns:1fr;gap:16px}.card{border:1px solid #444;border-radius:18px;padding:20px}
+.top{display:grid;grid-template-columns:1fr 100px 100px;gap:12px}.vol{display:flex;justify-content:space-between}.ticks{display:flex;justify-content:flex-start;gap:20px}
+input[type=range]{appearance:none;width:100%;height:5px;border-radius:99px}
+input[type=range]::-webkit-slider-thumb{appearance:none;width:18px;height:18px;border-radius:50%;background:var(--thumb);border:3px solid #111}
+input[type=range]:hover::-webkit-slider-thumb{background:rgb(200,255,200)}input[type=range]::-webkit-slider-runnable-track{height:5px;background:transparent}
+:root{--thumb:rgb(80,216,144)}.tiers{display:grid;grid-template-columns:repeat(3,1fr)}.tier b{display:block}.tier .free{color:rgb(80,216,144)}
+@media (min-width:700px){.cards{grid-template-columns:repeat(2,minmax(0,1fr))}}@media (max-width:690px){.card{padding:12px}}
+</style></head><body><section id="plans"><button class="head" aria-expanded="true"><span class="ico">i</span><span>Places</span></button><div class="cards"></div></section><p id="away" style="margin-top:20px">Away</p><script>
+window.log=[];const names=['Validate','Autocomplete','Details','Advanced','Fences','Nearby','Search'],marks=[0,100,500,2000,5000,10000];
+document.querySelector('.cards').innerHTML=names.map((n,i)=>`<article class="card" aria-labelledby="${n}-t"><div class="body"><div class="top"><h4 id="${n}-t">${n} API</h4><div class="rate"><span>Rate</span><strong class="r"></strong><small>/ request</small></div><div class="total"><span>Total</span><strong class="t"></strong><small>/ month</small></div></div>
+<div class="vol"><label for="${n}-v">Monthly volume</label><span class="v"></span></div><div><input id="${n}-v" type="range" min="0" max="5" step="0.1" value="${i%4}" aria-label="${n} volume"></div><div class="ticks">${marks.map(m=>`<span>${m}K</span>`).join('')}</div></div>
+<div class="tiers">${['Free',`$0.${i+3}`,`$0.${i+1}1`].map((p,k)=>`<div class="tier"><span>Tier ${k+1}</span><b class="${k?'':'free'}">${p}</b></div>`).join('')}</div></article>`).join('');
+document.querySelectorAll('.card').forEach((c,i)=>{const s=c.querySelector('input'),show=()=>{const v=+s.value,k=Math.floor(v),vol=k>4?marks[5]:Math.round(marks[k]+(marks[k+1]-marks[k])*(v-k));
+c.querySelector('.v').textContent=vol+'K';c.querySelector('.r').textContent=vol<=100?'Free':`$0.${i+3}`;c.querySelector('.t').textContent=vol<=100?'Free':'$'+(vol-100)*(i+3);s.style.backgroundImage=`linear-gradient(to right,rgb(80,216,144) ${v*20}%,rgb(52,52,56) ${v*20}%)`};s.oninput=show;show()});
+</script></body></html>

@@ -14,7 +14,7 @@ await run(async ({ browser, page, panel, name, mid, check, wait }) => {
   await other.goto('chrome://version'); await wait();
   check('another tab starts empty', await panel.$eval('#component', (e) => e.hidden));
   await press();
-  check('protected page is explained', (await notice()).includes('doesn’t let'), await notice());
+  check('protected page is explained', (await notice()).includes('blocks extensions'), await notice());
   await other.goto(page.url()); await wait(500);
   check('notice clears on a normal page', (await notice()) === '', await notice());
   await page.bringToFront(); await wait();
